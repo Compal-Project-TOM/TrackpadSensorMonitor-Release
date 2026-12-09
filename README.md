@@ -4,6 +4,14 @@
 
 ## 版本紀錄
 
+### v1.5.1
+
+- 工具列的 Connect / Disconnect、Calibrate、Features、Record 改為寬度一致的圖示按鈕，文字說明移到 tooltip，窄視窗時更省空間；錄製中 Record 變為深紅底的停止按鈕
+- 「Baseline」改名為「Calibrate」（按鈕實際送出的是校正指令），log 訊息改為「Calibrated · N sensors」
+- 感測器圖的 Diff、Calibration、Resistance、AI touches 核取方塊移入「View」下拉選單，切換選項時選單保持開啟，可一次調整多項
+- 新增電阻單位切換（Ω / kΩ），位於 View ▸ Resistance 子選單並會被記住；套用於感測器圖與統計表，側邊面板固定顯示 Ω
+- 修正 AI 狀態文字被推到標題列中間的版面問題
+
 ### v1.5.0
 
 - 工具列新增「Features」下拉選單，可開關韌體功能（目前為 Auto-Ranging）：連線時查詢裝置支援（0x84）與已開啟（0x85）的功能，勾選狀態一律以裝置回報為準；有功能開啟時按鈕以強調色顯示
