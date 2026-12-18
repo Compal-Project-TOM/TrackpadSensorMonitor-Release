@@ -1,166 +1,178 @@
 # Trackpad Sensor Monitor
 
-即時顯示 Trackpad 感測器數據的桌面監控程式。
+透過 UART 即時顯示 Trackpad 感測器數據的桌面監控程式。把每個感測器的讀值依實際擺放位置畫成熱圖，
+並提供波形、統計表、長條圖、AI 觸控結果疊加與原始數據錄製，方便調校韌體與分析感測器行為。
 
-## 版本紀錄
+- [版本紀錄](CHANGELOG.zh-TW.md)
+- 程式內也看得到：新版本第一次開啟時會跳出這一版的改動，狀態列右下角的圖示可打開所有版本的紀錄
+- English version: [see below](#english)
 
-### v1.7.0
+## 下載與安裝
 
-- 「Features」選單新增 High Resolution：裝置回報支援時才能開啟，開啟後感測器讀值由整數 mV 提高到 µV 解析度（UART 0xB2）
-- 新增讀值單位切換（mV / µV），位於 View ▸ Unit 子選單並會被記住；mV 顯示三位小數、µV 為整數，套用於感測器圖、側邊面板、統計表與圖表 Y 軸。High Resolution 關閉時此選單停用，讀值維持整數
-- 感測器圖的數值文字會自動縮小以容納較長的讀值；字級依量程上下限決定，不會隨讀值跳動，格子太小時則不顯示，放大後即可看到
-- 錄製的 CSV 使用開始錄製時所選的單位（mV 三位小數、µV 整數），錄製中切換顯示單位不影響檔案；High Resolution 關閉時仍為整數
-- CSV 檔頭新增 `value_unit` 欄位（raw / mV / uV），`idle_value` 與 `adc_max` 使用相同單位；`baseline` 為校正值，不換算
-- High Resolution 開啟時 SNR 的計算門檻隨解析度調整，低雜訊訊號也能顯示數值
-- 模擬器支援 High Resolution，沒有裝置時也能預覽
-- 相依套件 `uart-link` 需升級至 0.7.0 以上
+1. 到 [Releases](https://github.com/Compal-Project-TOM/TrackpadSensorMonitor-Release/releases/latest) 下載最新的 `TrackpadSensorMonitor_vX.Y.Z.zip`
+2. 解壓縮後執行資料夾內的 `TrackpadSensorMonitor_vX.Y.Z.exe`，不需要安裝
 
-### v1.6.0
+程式啟動時會檢查是否有新版本，有的話會跳出提示並附下載連結。升級時直接下載新的 zip 即可；
+若改過 `layouts/` 裡的版面檔，請手動把改動搬到新版的資料夾。
 
-- 新增第三個分頁「Bar Chart」：感測器圖上的每個感測器一根長條顯示目前讀值，顏色沿用感測器圖的色階（接近 idle 的顏色會偏灰提亮，在深色背景上仍看得見）；未放在版面圖上的感測器不繪製
-- 排列順序可選 By row、By column 或 Sensor #，行／列之間留有間隔並標示 R0.. / C0..
-- 長條原點可選從 0 起算，或以版面 `idle_value` 為基準向上／向下延伸（Y 軸維持絕對讀值）
-- Y 軸範圍可選 Auto 或 Full scale（讀值超出上限時會暫時擴大，之後收回）
-- 「Window min/max」可疊加顯示每個感測器在目前視窗內的最小～最大範圍
-- 滑鼠停在長條上顯示感測器、位置與讀值，點擊可選取該感測器
-- Charts 頁在大量感測器時更順暢：波形改為 1 px 寬且不做反鋸齒、統計表更新頻率降為約 8 Hz
-- 移除波形圖例；統計表的 Trace 走勢欄改為 Sensor 欄前的色塊欄，顯示該感測器在波形圖中的曲線顏色，依此欄排序可把已勾選的感測器排到最前
-- 統計表不再於每次更新時重新排序，只在點擊欄位標題時排序，列不會一直跳動
-- 剩餘的中文 tooltip 改為英文，介面文字統一為英文
+## 快速開始
 
-### v1.5.1
+1. 在工具列選擇 **Device model**（裝置型號）、**COM 埠** 與 **鮑率**（預設 1500000）
+2. 按 **Connect** 連線，連線後立即開始串流
+3. 在不觸碰的狀態下按 **Calibrate**，取得每個感測器的校正基準
+4. 需要保存數據時按 **Record**，選好 CSV 檔案位置後開始錄製，再按一次停止
 
-- 工具列的 Connect / Disconnect、Calibrate、Features、Record 改為寬度一致的圖示按鈕，文字說明移到 tooltip，窄視窗時更省空間；錄製中 Record 變為深紅底的停止按鈕
-- 「Baseline」改名為「Calibrate」（按鈕實際送出的是校正指令），log 訊息改為「Calibrated · N sensors」
-- 感測器圖的 Diff、Calibration、Resistance、AI touches 核取方塊移入「View」下拉選單，切換選項時選單保持開啟，可一次調整多項
-- 新增電阻單位切換（Ω / kΩ），位於 View ▸ Resistance 子選單並會被記住；套用於感測器圖與統計表，側邊面板固定顯示 Ω
-- 修正 AI 狀態文字被推到標題列中間的版面問題
+沒有接裝置時選擇 `(simulated)` 的埠即可用模擬資料預覽所有功能。
+上次使用的型號、COM 埠、鮑率與錄製資料夾會被記住，下次開啟自動帶入。
 
-### v1.5.0
+## 主要功能
 
-- 工具列新增「Features」下拉選單，可開關韌體功能（目前為 Auto-Ranging）：連線時查詢裝置支援（0x84）與已開啟（0x85）的功能，勾選狀態一律以裝置回報為準；有功能開啟時按鈕以強調色顯示
-- 錄製期間鎖定 Features 選單，開啟中的功能會寫入 CSV 檔頭的 `features` 欄位
-- Auto-Ranging 開啟時，超過版面 `adc_max` 的讀值接續以青色到紫色的超量程色階顯示（上限暫定 6000），色條左半為原本範圍、右半為超量程範圍（非等比例），飽和判斷也改用此上限
-- 舊韌體（早於 protocol 0.6.0）未回報功能時，Features 按鈕維持停用
-- 模擬器支援 Auto-Ranging，沒有裝置時也能預覽
-- 相依套件 `uart-link` 需升級至 0.6.0 以上
+### Live Sensors
 
-### v1.4.4
+- 感測器熱圖：依版面檔的位置畫出每個感測器，色階以閒置值（無觸碰時的理論讀值）為中心
+- View 選單可切換 Diff（相對閒置值的差值）、Calibration、Resistance（Ω / kΩ）、AI touches 與讀值單位（mV / µV）
+- 滑鼠滾輪縮放、右鍵或中鍵拖曳平移，雙擊右鍵或中鍵重設
+- 點選感測器後，側邊面板顯示它的讀值、Δ、Vpp、σ、SNR、校正值、電阻與 ADC / GPO 腳位
+- AI 觸控疊加：標示韌體回報的每根手指位置、接觸 ID 與信心度
+- Port log 面板同時顯示程式訊息與裝置輸出的文字 log
 
-- 支援較窄的視窗：最小寬度由 1587px 降至約 1114px，原本固定單列的工具列在許多筆電螢幕上會放不下
-- Frame rate / Frames / Device ID / Firmware 從工具列移到標題列並固定顯示；四個數值使用相同基準寬度平均分布，Device ID 一律完整顯示，韌體版本超過 24 字元會截斷，滑鼠停留可看完整內容
-- 視窗窄於完整工具列時自動切換為精簡版面：Gain 改為下拉選單（與按鈕同步，錄製中鎖定）、型號選單顯示短名稱、欄位間距縮小，Live 頁的側邊面板自動隱藏，把空間讓給感測器圖
-- 標題列預留 REC 標章、最長 Device ID 與連線狀態文字所需的寬度，開始錄製或連線時視窗不會被撐寬
-- 感測器圖副標題與 AI 狀態文字過長時以「…」截斷，收到資料後不再撐寬視窗
-- 修正啟動後第一次拖曳視窗時無法縮到最小寬度的問題
+### Charts & Statistics
 
-### v1.4.3
+- 勾選感測器（最多 6 個）顯示即時波形
+- 統計表列出每個感測器在目前視窗內的 Now、Min、Max、Mean、Vpp、σ 與校正值（可切換為電阻），可排序並匯出 CSV
 
-- 感測器圖在收到第一個影格前顯示中性的「—」格點，不再是整片飽和橘色的「0」（容易誤認為所有感測器都已觸底）
-- 下拉選單加上箭頭圖示，停用時以淡化外觀顯示，讓連線中鎖定的設定一眼可辨
-- 統計表開啟時改為依感測器索引遞增排序
-- 錄製狀態更醒目：Record 按鈕顯示紅點與計時、標題列顯示 REC 標章、狀態列轉為深紅色
-- 分頁列改為橫跨全寬並加上底線；核取方塊不再繪製較深的背景
-- 重新掃描箭頭與錄製紅點改以 QPainter 繪製，修正 IBM Plex 字型缺字而顯示成方框的問題
+### Bar Chart
 
-### v1.4.2
+- 每個感測器一根長條，可依列、行或感測器編號排列
+- 長條原點可選 0 或閒置值，Y 軸可選 Auto 或 Full scale，可疊加視窗內的 min–max 範圍
 
-- 錄製期間鎖定 Gain 按鈕，確保 CSV 檔頭記錄的增益在整份記錄中都有效，並以 tooltip 說明原因
-- 「Stop rec」按鈕改用專屬的 tooltip，不再沿用 Record 的提示
-- 連線期間鎖定裝置型號、COM 埠、重新掃描與鮑率，因為連線中變更這些設定對已開啟的連線不會生效
+### 裝置控制
 
-### v1.4.1
+- **Gain**：切換 ADC 增益，連線時以裝置回報為準
+- **Features**：開關韌體功能（Auto-Ranging、High Resolution），只有裝置回報支援的項目可以勾選
+- 錄製期間會鎖定 Gain 與 Features，確保 CSV 檔頭記錄的設定在整份記錄中都有效
 
-- 修正拔除裝置後程式卡在已連線狀態的問題：uart_link 接收執行緒遇到讀取錯誤會結束但只記錄例外、不通知 UI，現在 worker 會偵測並發出 `connection_lost` 自動中斷連線
-- 每秒輪詢 COM 埠清單作為第二道保險：若已連線的埠不在清單中就自動中斷
-- COM 埠下拉選單隨插拔自動更新，埠重新出現時會自動選回上次使用的埠，重新連線只需一次點擊
-- 下拉選單展開時暫停更新，避免選取過程中清單跳動
+### 原始數據錄製
 
-### v1.4.0
+- 將收到的影格寫成 CSV，可設定錄製間隔（0 為每個影格都記錄）
+- 檔頭記錄型號、版面位置、增益、開啟的功能、讀值單位與校正基準等設定資訊
+- 可直接用 Excel 開啟
 
-- 新增全螢幕切換按鈕與 F11 快捷鍵
-- 版本號改顯示在程式內的標題列，不再放在視窗標題
-- 為 tooltip 套用主題，讓全螢幕按鈕的提示文字清晰可讀
-- 感測器圖可縮小到低於符合視窗大小的比例（最小 0.8x），在小視窗或切換全螢幕後可看到整個格點並保留邊距
-- 新增「Diff」核取方塊：每個格點改顯示讀數減去版面 `idle_value` 的差值（0 / +1 / -1 …），更容易看出相對於未觸碰基準的微小變化；開啟時色條兩端標籤改為相對範圍（例如 -1200 / +1200），顏色不變
-- 色條標籤改為固定寬度，切換 Diff 時不會讓標題列的核取方塊位移
-- 地圖核取方塊標籤去掉「Show」字樣以節省標題列空間（例如「AI touches」）
+### 介面
 
-### v1.3.3
+- 支援全螢幕（F11）與窄視窗：視窗變窄時自動切換為精簡版面
+- 標題列顯示 Frame rate、Frames、Device ID 與韌體版本；裝置回報的 Device ID 與所選型號不符時會警告
 
-- ADC 增益改用 `uart_link.AdcGain`，取代本地的增益／代碼對照表，增益倍率由 `AdcGain.multiplier` 產生
-- 回報的增益改由 `AdcGainResponse.gain_multiplier` 解碼，遇到未知代碼仍會顯示警告
-- 相依套件 `uart-link` 需升級至 0.5.1 以上
+## 自訂感測器版面
 
-### v1.3.2
+每個型號是 `layouts/` 資料夾裡的一個 JSON 檔，定義感測器數量、擺放位置、量程、閒置值與 ADC / GPO 腳位等。
+新增型號或調整位置只要用文字編輯器修改這個檔案，重開程式就會生效。
 
-- 工具列的 Record 獨立成「Record」群組，並以分隔線與 Connect / Baseline 區隔，與 Gain 群組一致
-- 新增錄製間隔（ms）輸入框：可設定每 N ms 記錄一個影格，0 顯示為「Every frame」，維持原本逐影格記錄的行為
-- 錄製間隔會被記住，錄製中鎖定不可修改，並以 `record_interval_ms` 寫入 CSV 檔頭
-- 錄製以固定節奏排程影格，避免封包到達時間抖動使實際間隔比設定值更長
+解壓後的資料夾內有兩份 `layouts/`：
 
-### v1.3.1
+```
+TrackpadSensorMonitor_vX.Y.Z/
+├─ TrackpadSensorMonitor_vX.Y.Z.exe
+├─ layouts/          ← 改這裡，重開程式就生效
+└─ _internal/
+   └─ layouts/       ← 隨附的預設值，別動
+```
 
-- 連線後立即開始串流，並移除「Start stream」按鈕（目前韌體尚未實作 Run/Stop 指令）；模擬器也在啟動後立即串流
-- 連線與中斷時不再送出 StopRequest
-- 新增紅色「danger」按鈕樣式並用於 Disconnect，與青色的 Connect 按鈕形成對比
+程式優先讀 exe 旁邊那份。啟動時 Port log 第一行會印出實際讀取的目錄，格式錯誤的檔案會被跳過並在 log 中說明原因。
+欄位說明請見同一個 `layouts/` 資料夾裡的 `README.md`。
 
-### v1.3.0
+## 系統需求
 
-- 感測器圖新增 AI 觸控結果疊加顯示（UART 0xB1）：韌體回報的每根手指以指尖大小的圓環加十字準線標示，並標註接觸 ID、x/y（mm）與信心度，方便與底下的原始感測值對照
-- 信心度低於 50% 的手指以淡化顯示；手指抬起後以虛線圓環保留並於 0.4 秒內淡出
-- 地圖標題列顯示手指數、影格編號與基準值狀態，並新增「AI touches」核取方塊可隱藏疊加層
-- 版面 JSON 新增選用的 `touch_area` 欄位，用來將 mm 座標對應到格點；P4 版面使用內側 20 x 12 格對應 107 x 59 mm，(0, 0) 在左上角
-- 於 Port log 記錄 Report Mode（0xA5）
-- 模擬器改為產生兩根手指，其中一根會週期性抬起再落下，無裝置時也能預覽疊加層
-- 相依套件 `uart-link` 需升級至 0.5.0 以上
+- Windows 10 / 11（64 位元）
+- 透過 USB 轉 UART 連接的 Trackpad 裝置（沒有裝置也可用模擬資料預覽）
 
-### v1.2.5
+---
 
-- Port log 面板現在會顯示裝置經由同一條 UART 輸出的純文字 log，可與感測器數據對照，不必另開序列埠終端機
-- 裝置 log 以主要文字色顯示（會先跳脫特殊字元），與工具本身的訊息容易區分
-- Log 上限 2000 行，避免裝置 log 過多
-- 相依套件 `uart-link` 需升級至 0.4.0 以上
+## English
 
-### v1.2.4
+A desktop monitor that shows Trackpad sensor data over UART in real time. Each sensor's reading is drawn as a heat map
+at its physical position, with traces, a statistics table, a bar chart, an AI touch overlay and raw data recording,
+to help tune firmware and analyze sensor behavior.
 
-- 感測器圖新增縮放與平移：滑鼠滾輪以游標為中心縮放（1x–5x），數值與校正文字會隨縮放大小調整
-- 放大時可按住右鍵或中鍵拖曳平移；雙擊右鍵或中鍵可重設縮放與平移
-- 左下角新增縮小／放大／重設按鈕
-- 修正縮放按鈕邊緣被裁切的問題
+- [Changelog](CHANGELOG.md)
+- Also in the app: the first launch of a new version shows what changed, and the icon at the bottom right of the status bar opens the changelog for every version
 
-### v1.2.3
+### Download and install
 
-- 新增 64x 與 128x 的 ADC 增益選項
-- 新增 P4 V2R 16x16 感測器版面
+1. Download the latest `TrackpadSensorMonitor_vX.Y.Z.zip` from [Releases](https://github.com/Compal-Project-TOM/TrackpadSensorMonitor-Release/releases/latest)
+2. Unzip it and run `TrackpadSensorMonitor_vX.Y.Z.exe` in the folder; no installation needed
 
-### v1.2.2
+The app checks for a new version at startup and shows a notice with a download link if there is one. To upgrade, just
+download the new zip; if you edited layout files in `layouts/`, copy your changes into the new version's folder by hand.
 
-- 修正標籤（QLabel）背景，改為透明，面板上不再出現較深色的底框
-- 更新 p4v2 版面的感測器對應圖為鏡像方向
+### Quick start
 
-### v1.2.1
+1. On the toolbar, pick the **Device model**, **COM port** and **baud rate** (default 1500000)
+2. Click **Connect**; streaming starts right after connecting
+3. Without touching the trackpad, click **Calibrate** to capture each sensor's reference
+4. To save data, click **Record**, choose where to save the CSV file, and click it again to stop
 
-- 記住上次使用的型號、COM 埠、鮑率與錄製資料夾，下次啟動時自動帶入
+Without a device, pick the `(simulated)` port to preview every feature with simulated data.
+The last used model, COM port, baud rate and recording folder are remembered and filled in on the next launch.
 
-### v1.2.0
+### Main features
 
-- 新增原始數據錄製：以「Record」按鈕將每個接收到的影格串流寫入 CSV
-- CSV 檔頭記錄 metadata（型號、版面位置、增益、基準值），後接 `t_ms` 與依裝置順序排列的各感測器欄位
-- 斷線、切換型號或關閉程式時自動停止錄製
+#### Live Sensors
 
-### v1.1.0
+- Sensor heat map: every sensor is drawn at its position from the layout file, with the color scale centered on the idle value (the expected reading with no touch)
+- The View menu toggles Diff (difference from the idle value), Calibration, Resistance (Ω / kΩ), AI touches and the reading unit (mV / µV)
+- Zoom with the mouse wheel, pan by dragging with the right or middle button, and double-click the right or middle button to reset
+- Click a sensor to see its reading, Δ, Vpp, σ, SNR, calibration value, resistance and ADC / GPO pins in the side panel
+- AI touch overlay: marks each finger reported by the firmware with its position, contact ID and confidence
+- The Port log panel shows both the app's messages and the text log printed by the device
 
-- 新增校正（Calibration）最小／最大值，並在統計表加入 Calib 欄位
-- 摘要統計僅計入實際放置於版面圖上的感測器
-- 統計表與 CSV 匯出排除不在版面圖上的感測器
+#### Charts & Statistics
 
-### v1.0.0
+- Check sensors (up to 6) to show live traces
+- The statistics table lists each sensor's Now, Min, Max, Mean, Vpp, σ and calibration value (switchable to resistance) over the current window, sortable and exportable to CSV
 
-- 首個正式版本
-- 啟動時檢查 GitHub Releases 是否有新版本，更新對話框提供連結與「稍後」按鈕
-- 支援電阻值顯示；未校正的基準值以 NaN 處理
-- 新增應用程式圖示
-- 視窗標題與打包輸出（exe 名稱、zip）帶有版本號
-- 感測器版面由 JSON 檔載入，優先使用使用者可編輯的版面目錄
-- 感測器熱圖、校正格顯示、裝置 ID 顯示、ADC 增益與閒置值處理
+#### Bar Chart
+
+- One bar per sensor, ordered by row, by column or by sensor number
+- Bars start at 0 or at the idle value, the Y axis can be Auto or Full scale, and each sensor's min–max range over the window can be overlaid
+
+#### Device control
+
+- **Gain**: switches the ADC gain; on connect it follows what the device reports
+- **Features**: turns firmware features on and off (Auto-Ranging, High Resolution); only features the device reports as supported can be checked
+- Gain and Features are locked while recording, so the settings recorded in the CSV header stay valid for the whole recording
+
+#### Raw data recording
+
+- Writes received frames to a CSV file, with an adjustable recording interval (0 records every frame)
+- The header records the model, layout positions, gain, enabled features, reading unit, calibration reference and other settings
+- Opens directly in Excel
+
+#### Interface
+
+- Full screen (F11) and narrow windows are supported: a compact layout kicks in when the window gets narrow
+- The title bar shows the frame rate, frame count, Device ID and firmware version, with a warning when the reported Device ID does not match the selected model
+
+### Custom sensor layouts
+
+Each model is a JSON file in the `layouts/` folder that defines the sensor count, positions, range, idle value, ADC / GPO pins and more.
+To add a model or move sensors, edit the file in a text editor and restart the app.
+
+The unzipped folder has two copies of `layouts/`:
+
+```
+TrackpadSensorMonitor_vX.Y.Z/
+├─ TrackpadSensorMonitor_vX.Y.Z.exe
+├─ layouts/          ← edit this one; restart the app to apply
+└─ _internal/
+   └─ layouts/       ← bundled defaults, do not edit
+```
+
+The app reads the copy next to the exe first. At startup, the first line of the Port log shows which folder was read;
+files with errors are skipped and the reason is shown in the log.
+The fields are described in `README.md` inside the same `layouts/` folder (in Chinese).
+
+### System requirements
+
+- Windows 10 / 11 (64-bit)
+- A Trackpad device connected through a USB-to-UART adapter (without one, you can preview with simulated data)
