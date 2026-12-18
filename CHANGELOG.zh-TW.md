@@ -2,6 +2,20 @@
 
 [English](CHANGELOG.md)
 
+## v1.8.0
+
+- 新版第一次開啟時會跳出「What's new」視窗，列出上次使用版本之後的改動，可切換英文／中文並會被記住
+- 狀態列右下角新增 Changelog 圖示，可隨時查看所有版本的改動
+- 版本紀錄移出 README，改為中文 `CHANGELOG.zh-TW.md` 與英文 `CHANGELOG.md` 兩個檔案，並一併打包進程式
+- 版面 id 改為與韌體回報的 Device ID 一致（P4(V1)、P4(V2)、P4(V2R)）
+- 連線裝置回報的 Device ID 與選擇的型號不符時，標題列的 Device ID 以警告色顯示、log 記錄警告，並詢問要繼續還是斷線檢查 Device model 設定
+- Selected sensor 面板顯示該感測器的 ADC / GPO 腳位（例如 ADC03 / GPO12）；版面未定義時顯示「-」
+- 版面 JSON 新增選用的 `pin_map`，形狀與 `map` 相同、逐格對應，方便直接對照畫面檢查接線；行寬不符、格式錯誤或空格上標了腳位都會回報為版面錯誤
+- 版面 JSON 新增 `"enabled": false`，可讓型號留在 Device model 清單中但呈灰色無法選取；上次使用的型號被停用時會改選第一個可用的型號
+- 目前停用 P4V1 與 P4V2，只保留 P4V2R 可選
+- 中文改用系統內建字型（Microsoft JhengHei 等）顯示，不再內嵌中文字型
+- README 改寫為已發佈程式的使用說明，並加入英文版
+
 ## v1.7.0
 
 - 「Features」選單新增 High Resolution：裝置回報支援時才能開啟，開啟後感測器讀值由整數 mV 提高到 µV 解析度（UART 0xB2）

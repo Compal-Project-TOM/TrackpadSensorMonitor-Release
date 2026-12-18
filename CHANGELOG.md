@@ -2,6 +2,20 @@
 
 [繁體中文](CHANGELOG.zh-TW.md)
 
+## v1.8.0
+
+- A "What's new" window appears on the first launch of a new version, listing the changes since the version you last used, with an English / Chinese switch that is remembered
+- New Changelog icon at the bottom right of the status bar to view the changes in every version at any time
+- The changelog moved out of the README into `CHANGELOG.md` (English) and `CHANGELOG.zh-TW.md` (Traditional Chinese), both bundled with the program
+- Layout ids now match the Device IDs the firmware reports (P4(V1), P4(V2), P4(V2R))
+- When the connected device reports a Device ID that differs from the selected model, the Device ID in the title bar is highlighted, a warning is logged, and you are asked whether to continue or disconnect to check the Device model setting
+- The Selected sensor panel shows the sensor's ADC / GPO pins (e.g. ADC03 / GPO12), or a dash when the layout does not define them
+- New optional `pin_map` in the layout JSON, drawn cell for cell in the same shape as `map` so the wiring can be checked against the screen; a wrong line width, a bad token or a pin on an empty cell is reported as a layout error
+- New `"enabled": false` in the layout JSON keeps a model in the Device model list but greyed out; if the model you last used is disabled, the first usable one is selected instead
+- P4V1 and P4V2 are disabled for now, leaving P4V2R as the only selectable model
+- Chinese text uses the system's CJK fonts (Microsoft JhengHei and others) instead of an embedded Chinese font
+- The README is rewritten as a user guide for the released program, with an English version
+
 ## v1.7.0
 
 - New High Resolution option in the "Features" menu: available only when the device reports support; when on, sensor readings go from integer mV to µV resolution (UART 0xB2)
